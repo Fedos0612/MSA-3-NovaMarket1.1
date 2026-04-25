@@ -1,0 +1,7 @@
+fedor_9081@LAPTOP-M5OEK059:/mnt/c/Users/79081/Practicum/Sprint 3/MSA-3-NovaMarket/Task 3$ kubectl get hpa -w
+NAME               REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp-hpa   Deployment/scaletestapp   memory: 37%/80%   1         10        1          17h
+scaletestapp-hpa   Deployment/scaletestapp   memory: 96%/80%   1         10        1          17h
+scaletestapp-hpa   Deployment/scaletestapp   memory: 96%/80%   1         10        2          17h
+scaletestapp-hpa   Deployment/scaletestapp   memory: 52%/80%   1         10        2          17h
+

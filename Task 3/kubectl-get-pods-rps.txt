@@ -1,0 +1,45 @@
+kubectl get pods -w
+NAME                            READY   STATUS    RESTARTS      AGE
+scaletestapp-7dd77977f6-zcjxb   1/1     Running   1 (40m ago)   17h
+scaletestapp-7dd77977f6-qmkbx   0/1     Pending   0             0s
+scaletestapp-7dd77977f6-8fg5s   0/1     Pending   0             0s
+scaletestapp-7dd77977f6-5j45p   0/1     Pending   0             0s
+scaletestapp-7dd77977f6-8fg5s   0/1     Pending   0             0s
+scaletestapp-7dd77977f6-5j45p   0/1     Pending   0             0s
+scaletestapp-7dd77977f6-qmkbx   0/1     Pending   0             1s
+scaletestapp-7dd77977f6-8fg5s   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-qmkbx   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-5j45p   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-5j45p   1/1     Running             0             6s
+scaletestapp-7dd77977f6-qmkbx   1/1     Running             0             8s
+scaletestapp-7dd77977f6-8fg5s   1/1     Running             0             9s
+scaletestapp-7dd77977f6-949n4   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-jr9ml   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-949n4   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-7n28x   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-jr9ml   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-nzvv4   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-7n28x   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-nzvv4   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-949n4   0/1     ContainerCreating   0             0s
+scaletestapp-7dd77977f6-jr9ml   0/1     ContainerCreating   0             0s
+scaletestapp-7dd77977f6-nzvv4   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-7n28x   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-949n4   1/1     Running             0             4s
+scaletestapp-7dd77977f6-jr9ml   1/1     Running             0             6s
+scaletestapp-7dd77977f6-nzvv4   1/1     Running             0             8s
+scaletestapp-7dd77977f6-5vcc7   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-5vcc7   0/1     Pending             0             1s
+scaletestapp-7dd77977f6-k6w5v   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-k6w5v   0/1     Pending             0             0s
+scaletestapp-7dd77977f6-5vcc7   0/1     ContainerCreating   0             1s
+scaletestapp-7dd77977f6-k6w5v   0/1     ContainerCreating   0             0s
+scaletestapp-7dd77977f6-7n28x   0/1     ErrImagePull        0             17s
+scaletestapp-7dd77977f6-5vcc7   1/1     Running             0             5s
+scaletestapp-7dd77977f6-k6w5v   0/1     ErrImagePull        0             14s
+scaletestapp-7dd77977f6-zcjxb   0/1     OOMKilled           1 (42m ago)   17h
+scaletestapp-7dd77977f6-7n28x   0/1     ImagePullBackOff    0             31s
+scaletestapp-7dd77977f6-k6w5v   0/1     ImagePullBackOff    0             16s
+scaletestapp-7dd77977f6-zcjxb   1/1     Running             2 (6s ago)    17h
+scaletestapp-7dd77977f6-7n28x   1/1     Running             0             36s
+scaletestapp-7dd77977f6-k6w5v   1/1     Running             0             33s

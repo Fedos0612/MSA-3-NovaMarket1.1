@@ -1,0 +1,4 @@
+fedor_9081@LAPTOP-M5OEK059:/mnt/c/Users/79081/Practicum/Sprint 3/MSA-3-NovaMarket/Task 3$ kubectl get pods -o wide
+NAME                            READY   STATUS    RESTARTS     AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+scaletestapp-7dd77977f6-xpdxp   1/1     Running   0            3m36s   10.244.0.10   minikube   <none>           <none>
+scaletestapp-7dd77977f6-zcjxb   1/1     Running   1 (9s ago)   16h     10.244.0.9    minikube   <none>           <none>

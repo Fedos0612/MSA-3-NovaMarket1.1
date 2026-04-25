@@ -1,0 +1,54 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+Person(customer, "Покупатель", "Просматривает каталог, добавляет товары в корзину, оформляет и отслеживает заказ")
+Person(seller, "Продавец", "Видит оплаченные заказы и подготавливает их к отправке")
+
+System_Ext(psp, "Платёжный провайдер", "Эквайринг, токенизация карты, списание средств")
+System_Ext(logistics, "Логистическая служба", "Курьер / ПВЗ / служба доставки")
+
+System_Boundary(marketplace, "Event-driven e-commerce platform") {
+
+    Container(frontend, "Customer App", "Web / Mobile App", "Интерфейс покупателя: каталог, корзина, checkout, отслеживание заказа")
+    Container(sellerPortal, "Seller Portal", "Web App", "Интерфейс продавца: просмотр и обработка заказов")
+    Container(api, "API Gateway / BFF", "REST / GraphQL", "Единая точка входа для клиентских приложений")
+    ContainerQueue(broker, "Event Broker", "Kafka / RabbitMQ", "Асинхронный обмен доменными событиями между микросервисами")
+
+    Container(catalog, "Catalog Service", "Микросервис", "Хранит и отдаёт каталог, карточки товара, фильтры, текущую витрину цен и доступности")
+    Container(review, "Review Service", "Микросервис", "Хранит отзывы, считает рейтинг товара")
+    Container(cart, "Cart Service", "Микросервис", "Управляет корзиной покупателя до оформления заказа")
+    Container(order, "Order Service", "Микросервис", "Создаёт заказ, хранит его жизненный цикл и оркестрирует checkout-сценарий")
+    Container(inventory, "Inventory Service", "Микросервис", "Управляет остатками и резервированием товара")
+    Container(payment, "Payment Service", "Микросервис", "Проводит оплату, хранит статус платежа, поддерживает привязку карты")
+    Container(delivery, "Delivery Service", "Микросервис", "Создаёт отправления, получает трек-номер и статусы доставки")
+    Container(notification, "Notification Service", "Микросервис", "Отправляет email / SMS / push покупателю и продавцу")
+}
+
+Rel(customer, frontend, "Использует")
+Rel(seller, sellerPortal, "Использует")
+
+Rel(frontend, api, "HTTPS / JSON")
+Rel(sellerPortal, api, "HTTPS / JSON")
+
+Rel(api, catalog, "Получить каталог, карточку товара, фильтры", "REST/gRPC")
+Rel(api, review, "Получить отзывы", "REST/gRPC")
+Rel(api, cart, "Изменить / получить корзину", "REST/gRPC")
+Rel(api, order, "Создать заказ, получить статус заказа", "REST/gRPC")
+Rel(api, payment, "Привязать карту / выбрать способ оплаты", "REST/gRPC")
+
+Rel(payment, psp, "Оплата, токенизация карты, автосписание", "HTTPS/API")
+Rel(delivery, logistics, "Создание отправления, получение трек-номера и статусов", "HTTPS/API")
+
+Rel(catalog, broker, "pub/sub: StockChanged, ProductRatingUpdated", "events")
+Rel(review, broker, "pub: ReviewAdded, ProductRatingUpdated", "events")
+Rel(cart, broker, "pub: CartCheckedOut", "events")
+Rel(order, broker, "pub/sub: OrderPlaced, InventoryReserved, InventoryReservationFailed, PaymentSucceeded, PaymentFailed, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted, OrderCancelled", "events")
+Rel(inventory, broker, "pub/sub: InventoryReserved, InventoryReservationFailed, InventoryReleased, StockChanged", "events")
+Rel(payment, broker, "pub/sub: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentMethodSaved", "events")
+Rel(delivery, broker, "pub/sub: ShipmentRequested, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted", "events")
+Rel(notification, broker, "sub: OrderPlaced, PaymentSucceeded, PaymentFailed, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted, OrderCancelled", "events")
+
+SHOW_LEGEND()
+@enduml
