@@ -1,0 +1,17 @@
+fedor_9081@LAPTOP-M5OEK059:/mnt/c/Users/79081/Practicum/Sprint 3/MSA-3-NovaMarket/Task 3$ kubectl get hpa -w
+NAME                   REFERENCE                 TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp-hpa-rps   Deployment/scaletestapp   0/5       1         10        1          87s
+scaletestapp-hpa-rps   Deployment/scaletestapp   42m/5     1         10        1          2m52s
+scaletestapp-hpa-rps   Deployment/scaletestapp   40m/5     1         10        1          3m8s
+scaletestapp-hpa-rps   Deployment/scaletestapp   50590m/5   1         10        1          3m25s
+scaletestapp-hpa-rps   Deployment/scaletestapp   123413m/5   1         10        4          3m40s
+scaletestapp-hpa-rps   Deployment/scaletestapp   66399m/5    1         10        8          3m55s
+scaletestapp-hpa-rps   Deployment/scaletestapp   35968m/5    1         10        10         4m11s
+scaletestapp-hpa-rps   Deployment/scaletestapp   19256m/5    1         10        10         4m26s
+scaletestapp-hpa-rps   Deployment/scaletestapp   16971m/5    1         10        10         4m41s
+scaletestapp-hpa-rps   Deployment/scaletestapp   22800m/5    1         10        10         4m56s
+scaletestapp-hpa-rps   Deployment/scaletestapp   18481m/5    1         10        10         5m12s
+scaletestapp-hpa-rps   Deployment/scaletestapp   9261m/5     1         10        10         5m27s
+scaletestapp-hpa-rps   Deployment/scaletestapp   3549m/5     1         10        10         5m42s
+scaletestapp-hpa-rps   Deployment/scaletestapp   7952m/5     1         10        10         5m57s
+scaletestapp-hpa-rps   Deployment/scaletestapp   13307m/5    1         10        10         6m12s

@@ -1,0 +1,4 @@
+fedor_9081@LAPTOP-M5OEK059:/mnt/c/Users/79081/Practicum/Sprint 3/MSA-3-NovaMarket/Task 3$ kubectl top pods
+NAME                            CPU(cores)   MEMORY(bytes)
+scaletestapp-7dd77977f6-xpdxp   1m           1Mi
+scaletestapp-7dd77977f6-zcjxb   91m          29Mi

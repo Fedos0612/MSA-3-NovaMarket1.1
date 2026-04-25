@@ -1,0 +1,51 @@
+@startuml
+title Saga choreography - успешное оформление заказа
+
+actor Buyer
+participant "Customer App" as App
+participant "Order Service" as Order
+participant "Event Broker" as Broker
+participant "Inventory Service" as Inventory
+participant "Payment Service" as Payment
+participant "PSP" as PSP
+participant "Delivery Service" as Delivery
+participant "Logistics API" as Logistics
+
+Buyer -> App: Подтвердить заказ
+App -> Order: CreateOrder(cart, deliveryData, paymentMethod)
+
+Order -> Broker: publish OrderCreated
+
+Broker -> Inventory: OrderCreated
+Inventory -> Inventory: Проверить остатки и создать резерв
+Inventory -> Broker: publish InventoryReserved
+
+Broker -> Order: InventoryReserved
+Order -> Broker: publish PaymentRequested
+
+Broker -> Payment: PaymentRequested
+Payment -> PSP: Списать деньги
+
+alt Пользователь выбрал "сохранить карту"
+    Payment -> PSP: Токенизировать карту
+    PSP --> Payment: cardToken
+    Payment -> Broker: publish PaymentMethodSaved
+end
+
+PSP --> Payment: Оплата успешна
+Payment -> Broker: publish PaymentSucceeded
+
+Broker -> Order: PaymentSucceeded
+Order -> Broker: publish ShipmentRequested
+
+Broker -> Delivery: ShipmentRequested
+Delivery -> Logistics: Создать отправление
+Logistics --> Delivery: trackingNumber
+
+Delivery -> Broker: publish ShipmentCreated
+
+Broker -> Order: ShipmentCreated
+Order -> Order: status = CONFIRMED
+Order -> Broker: publish OrderConfirmed
+
+@enduml

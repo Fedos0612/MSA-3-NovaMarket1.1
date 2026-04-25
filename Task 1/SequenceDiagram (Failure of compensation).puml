@@ -1,0 +1,66 @@
+@startuml
+title Saga choreography - ошибка доставки после успешной оплаты
+
+actor Buyer
+participant "Customer App" as App
+participant "Order Service" as Order
+participant "Event Broker" as Broker
+participant "Inventory Service" as Inventory
+participant "Payment Service" as Payment
+participant "PSP" as PSP
+participant "Delivery Service" as Delivery
+participant "Logistics API" as Logistics
+
+Buyer -> App: Подтвердить заказ
+App -> Order: CreateOrder(cart, deliveryData, paymentMethod)
+
+Order -> Broker: publish OrderCreated
+
+Broker -> Inventory: OrderCreated
+Inventory -> Inventory: Проверить остатки и создать резерв
+Inventory -> Broker: publish InventoryReserved
+
+Broker -> Order: InventoryReserved
+Order -> Broker: publish PaymentRequested
+
+Broker -> Payment: PaymentRequested
+Payment -> PSP: Списать деньги
+PSP --> Payment: Оплата успешна
+Payment -> Broker: publish PaymentSucceeded
+
+Broker -> Order: PaymentSucceeded
+Order -> Broker: publish ShipmentRequested
+
+Broker -> Delivery: ShipmentRequested
+Delivery -> Logistics: Создать отправление
+Logistics --> Delivery: Ошибка создания отправления
+
+Delivery -> Broker: publish ShipmentCreationFailed
+
+Broker -> Payment: ShipmentCreationFailed
+Payment -> Broker: publish RefundRequested
+Payment -> PSP: Выполнить возврат средств
+
+alt Возврат успешен
+    PSP --> Payment: Возврат успешен
+    Payment -> Broker: publish RefundSucceeded
+
+    Broker -> Inventory: RefundSucceeded
+    Inventory -> Inventory: Снять резерв
+    Inventory -> Broker: publish InventoryReleased
+
+    Broker -> Order: RefundSucceeded
+    Broker -> Order: InventoryReleased
+    Order -> Order: status = CANCELLED_AFTER_REFUND
+    Order -> Broker: publish OrderCancelled
+
+else Возврат не удался
+    PSP --> Payment: Ошибка возврата
+    Payment -> Broker: publish RefundFailed
+
+    Broker -> Order: RefundFailed
+    Order -> Order: status = COMPENSATION_PENDING
+    Order -> Broker: publish OrderCompensationPending
+end
+
+@enduml

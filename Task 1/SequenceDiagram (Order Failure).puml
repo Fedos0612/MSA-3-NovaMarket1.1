@@ -1,0 +1,24 @@
+@startuml
+title Saga choreography - ошибка резервирования товара
+
+actor Buyer
+participant "Customer App" as App
+participant "Order Service" as Order
+participant "Event Broker" as Broker
+participant "Inventory Service" as Inventory
+
+Buyer -> App: Подтвердить заказ
+App -> Order: CreateOrder(cart, deliveryData, paymentMethod)
+
+Order -> Broker: publish OrderCreated
+
+Broker -> Inventory: OrderCreated
+Inventory -> Inventory: Проверить остатки
+
+Inventory -> Broker: publish InventoryReservationFailed
+
+Broker -> Order: InventoryReservationFailed
+Order -> Order: status = CANCELLED_NO_STOCK
+Order -> Broker: publish OrderCancelled
+
+@enduml

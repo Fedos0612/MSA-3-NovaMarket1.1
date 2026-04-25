@@ -1,0 +1,70 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+Person(customer, "Покупатель", "Просматривает каталог, оформляет заказ, отслеживает доставку, смотрит историю покупок")
+Person(seller, "Продавец", "Видит заказы и подготавливает их к отправке")
+
+System_Ext(psp, "Платёжный провайдер", "Эквайринг, токенизация карты, списание и возврат средств")
+System_Ext(logistics, "Логистическая служба", "Создание отправлений, трек-номер, статусы доставки")
+System_Ext(fiscal, "Фискальный/чековый провайдер", "Формирование электронного чека")
+
+System_Boundary(marketplace, "Event-driven e-commerce platform") {
+
+    Container(frontend, "Customer App", "Web / Mobile App", "Интерфейс покупателя: каталог, корзина, checkout, история заказов, карточка заказа")
+    Container(sellerPortal, "Seller Portal", "Web App", "Интерфейс продавца: просмотр и обработка заказов")
+    Container(api, "API Gateway / BFF", "REST / GraphQL", "Единая точка входа для клиентских приложений")
+
+    ContainerQueue(broker, "Event Broker", "Kafka / RabbitMQ", "Асинхронный обмен доменными событиями между микросервисами")
+
+    Container(catalog, "Catalog Service", "Микросервис", "Каталог товаров, карточки товара, цены, краткие описания, доступность для витрины")
+    Container(review, "Review Service", "Микросервис", "Отзывы и рейтинги товаров")
+    Container(cart, "Cart Service", "Микросервис", "Корзина покупателя и сценарий повторного добавления товаров")
+    Container(order, "Order Service", "Микросервис", "Создание заказа и управление жизненным циклом заказа")
+    Container(inventory, "Inventory Service", "Микросервис", "Остатки и резервирование товаров")
+    Container(payment, "Payment Service", "Микросервис", "Оплата заказа, сохранение карты, возвраты")
+    Container(receipt, "Receipt Service", "Микросервис", "Формирование и выдача электронного чека по заказу")
+    Container(delivery, "Delivery Service", "Микросервис", "Создание доставки, трек-номер, статусы доставки")
+    Container(notification, "Notification Service", "Микросервис", "Push / email / SMS уведомления")
+
+    Container(orderHistory, "Order History Service", "Микросервис (Query Side)", "Быстрое чтение истории заказов и деталей заказа из денормализованной проекции")
+    ContainerDb(historyStore, "Order History Read Model", "PostgreSQL / Elasticsearch", "Предрассчитанная история заказов: список заказов, состав, суммы, доставка, оплата, финальный статус, ссылка на чек")
+    Container(cache, "History Cache", "Redis", "Кэш популярных запросов по истории заказов и карточке заказа")
+}
+
+Rel(customer, frontend, "Использует")
+Rel(seller, sellerPortal, "Использует")
+
+Rel(frontend, api, "HTTPS / JSON")
+Rel(sellerPortal, api, "HTTPS / JSON")
+
+Rel(api, catalog, "Получить каталог/карточку товара", "REST/gRPC")
+Rel(api, review, "Получить/оставить отзыв", "REST/gRPC")
+Rel(api, cart, "Получить корзину, добавить товары, повторить заказ", "REST/gRPC")
+Rel(api, order, "Создать заказ, получить статус текущего заказа", "REST/gRPC")
+Rel(api, payment, "Привязать карту / выбрать способ оплаты", "REST/gRPC")
+Rel(api, orderHistory, "Получить список заказов и детали заказа", "REST/gRPC")
+Rel(api, receipt, "Скачать чек", "REST/gRPC")
+
+Rel(payment, psp, "Списание / возврат / токенизация", "HTTPS/API")
+Rel(delivery, logistics, "Создание отправления и получение статусов", "HTTPS/API")
+Rel(receipt, fiscal, "Сформировать электронный чек", "HTTPS/API")
+
+Rel(orderHistory, historyStore, "Читает/обновляет проекцию")
+Rel(orderHistory, cache, "Читает/записывает кэш")
+
+Rel(catalog, broker, "pub/sub: StockChanged, ProductRatingUpdated", "events")
+Rel(review, broker, "pub/sub: ReviewAdded, ProductRatingUpdated", "events")
+Rel(cart, broker, "pub: ReorderRequested", "events")
+Rel(order, broker, "pub/sub: OrderCreated, OrderConfirmed, OrderCancelled, OrderStatusChanged", "events")
+Rel(inventory, broker, "pub/sub: InventoryReserved, InventoryReservationFailed, InventoryReleased, StockChanged", "events")
+Rel(payment, broker, "pub/sub: PaymentRequested, PaymentSucceeded, PaymentFailed, RefundSucceeded, PaymentMethodSaved", "events")
+Rel(receipt, broker, "pub/sub: PaymentSucceeded, ReceiptGenerated", "events")
+Rel(delivery, broker, "pub/sub: ShipmentRequested, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted, ShipmentCreationFailed", "events")
+Rel(notification, broker, "sub: OrderConfirmed, OrderCancelled, PaymentSucceeded, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted, ReceiptGenerated", "events")
+
+Rel(orderHistory, broker, "sub: OrderCreated, PaymentSucceeded, ShipmentCreated, ShipmentStatusUpdated, DeliveryCompleted, OrderCancelled, RefundSucceeded, ReceiptGenerated", "events")
+
+SHOW_LEGEND()
+@enduml
